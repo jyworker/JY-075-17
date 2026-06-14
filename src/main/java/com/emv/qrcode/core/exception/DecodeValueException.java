@@ -39,6 +39,17 @@ public class DecodeValueException extends PresentedModeException {
   }
 
   /**
+   * Constructs a new DecodeValueException with the specified detail message and invalid value.
+   *
+   * @param message the detail message explaining the reason for the exception
+   * @param value the invalid value that could not be decoded
+   */
+  public DecodeValueException(final String message, final String value) {
+    super(message);
+    this.value = value;
+  }
+
+  /**
    * Returns the invalid value that caused this exception.
    *
    * @return the invalid value

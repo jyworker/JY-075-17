@@ -17,7 +17,9 @@
 package com.emv.qrcode.decoder.mpm;
 
 import java.lang.reflect.Constructor;
+import java.nio.charset.StandardCharsets;
 import java.util.AbstractMap.SimpleEntry;
+import java.util.Base64;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -25,6 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 import com.emv.qrcode.core.configuration.DecodersMpmMap;
+import com.emv.qrcode.core.exception.DecodeValueException;
 import com.emv.qrcode.core.exception.PresentedModeException;
 
 // @formatter:off
@@ -96,6 +99,27 @@ public abstract class DecoderMpm<T> {
       throw ex;
     } catch (final Exception ex) {
       throw new RuntimeException(ex);
+    }
+  }
+
+  /**
+   * Decodes a Base64-encoded MPM string into the specified target class.
+   * The Base64 string is first decoded to a UTF-8 string, then decoded using the standard MPM decoding flow.
+   *
+   * @param <T> the type of the target class
+   * @param base64Source the Base64-encoded MPM QR code string to decode
+   * @param clazz the target class to decode into
+   * @return the decoded object of type T
+   * @throws DecodeValueException if the Base64 string is invalid
+   * @throws PresentedModeException if decoding fails
+   */
+  public static <T> T decodeFromBase64(final String base64Source, final Class<T> clazz) throws PresentedModeException {
+    try {
+      final byte[] decodedBytes = Base64.getDecoder().decode(base64Source);
+      final String source = new String(decodedBytes, StandardCharsets.UTF_8);
+      return decode(source, clazz);
+    } catch (final IllegalArgumentException ex) {
+      throw new DecodeValueException("Invalid Base64 encoded string. Illegal Base64 format: " + base64Source, base64Source);
     }
   }
 
